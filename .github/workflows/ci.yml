@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  macos-arm64:
+    runs-on: macos-15
+    steps:
+      - name: Check out recursively
+        uses: actions/checkout@v6
+        with:
+          submodules: recursive
+
+      - name: Configure debug
+        run: cmake --preset macos-debug -DJSFLUID_WARNINGS_AS_ERRORS=ON
+
+      - name: Build debug (including viewer)
+        run: cmake --build --preset macos-debug
+
+      - name: Test debug headlessly
+        run: ctest --preset macos-debug
+
+      - name: Configure release
+        run: cmake --preset macos-release -DJSFLUID_WARNINGS_AS_ERRORS=ON
+
+      - name: Build release (including viewer)
+        run: cmake --build --preset macos-release
+
+      - name: Test release headlessly
+        run: ctest --preset macos-release
+
+      - name: Configure sanitizers
+        run: cmake --preset macos-sanitize -DJSFLUID_WARNINGS_AS_ERRORS=ON
+
+      - name: Build sanitizers
+        run: cmake --build --preset macos-sanitize
+
+      - name: Test with AddressSanitizer and UndefinedBehaviorSanitizer
+        run: ctest --preset macos-sanitize

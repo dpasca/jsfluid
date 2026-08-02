@@ -1,0 +1,19 @@
+# Forward-looking defaults for new files and touched ranges. Do not use this configuration to
+# mass-format legacy source as part of an unrelated change.
+BasedOnStyle: Google
+AccessModifierOffset: -4
+AllowShortBlocksOnASingleLine: Never
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLambdasOnASingleLine: None
+AllowShortLoopsOnASingleLine: false
+BreakBeforeBraces: Allman
+ColumnLimit: 100
+ContinuationIndentWidth: 4
+DerivePointerAlignment: false
+IndentWidth: 4
+PointerAlignment: Left
+ReferenceAlignment: Right
+SortIncludes: CaseSensitive
+TabWidth: 4
+UseTab: Never

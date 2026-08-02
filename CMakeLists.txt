@@ -1,138 +1,151 @@
-cmake_minimum_required (VERSION 3.7)
+cmake_minimum_required(VERSION 3.24)
 
-#==================================================================
-list(APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake_modules")
+project(jsfluid VERSION 1.0.0 LANGUAGES C CXX)
 
-# specify to use Unity Builds
-set(BUILD_UNITY FALSE)
-
-#=============================================
-project (jsfluid)
-
-macro(Copy_DLLs_to_RuntimeOut)
-    if (MSVC)
-        ADD_CUSTOM_COMMAND( TARGET ${PROJECT_NAME} POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy
-            ${CMAKE_SOURCE_DIR}/externals/freeglut/bin/freeglut.dll
-            ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/$<CONFIG>)
-    endif()
-endmacro()
-
-#=============================================
-set(CMAKE_CXX_STANDARD 20)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_EXTENSIONS OFF)
-
-if (CMAKE_COMPILER_IS_GNUCXX AND NOT EMSCRIPTEN)
-    set(CPPFS_LIBRARIES "stdc++fs")
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fPIC")
-    set(CMAKE_C_FLAGS   "${CMAKE_CXX_FLAGS} -fPIC")
+# A plain single-config configure should produce the build people actually want to run.
+# Explicit -DCMAKE_BUILD_TYPE values and multi-config generators remain untouched.
+if(NOT CMAKE_CONFIGURATION_TYPES AND NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
+    set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS Debug Release RelWithDebInfo MinSizeRel)
 endif()
 
-# additional compilation flags
-if (MSVC)
-    set(CMAKE_C_FLAGS_DEBUG       "${CMAKE_C_FLAGS_DEBUG}       /DDEBUG /D_DEBUG")
-    set(CMAKE_CXX_FLAGS_DEBUG     "${CMAKE_CXX_FLAGS_DEBUG}     /DDEBUG /D_DEBUG")
-    set(CMAKE_C_FLAGS_DEBUGOPT    "${CMAKE_C_FLAGS_DEBUGOPT}    /DDEBUG /D_DEBUG")
-    set(CMAKE_CXX_FLAGS_DEBUGOPT  "${CMAKE_CXX_FLAGS_DEBUGOPT}  /DDEBUG /D_DEBUG")
-else()
-    set(CMAKE_C_FLAGS_DEBUG       "${CMAKE_C_FLAGS_DEBUG}       -DDEBUG -D_DEBUG")
-    set(CMAKE_CXX_FLAGS_DEBUG     "${CMAKE_CXX_FLAGS_DEBUG}     -DDEBUG -D_DEBUG")
-    set(CMAKE_C_FLAGS_DEBUGOPT    "${CMAKE_C_FLAGS_DEBUGOPT}    -DDEBUG -D_DEBUG")
-    set(CMAKE_CXX_FLAGS_DEBUGOPT  "${CMAKE_CXX_FLAGS_DEBUGOPT}  -DDEBUG -D_DEBUG")
-endif()
+option(JSFLUID_BUILD_VIEWER "Build the interactive GLFW/OpenGL viewer" ON)
+option(JSFLUID_BUILD_TESTS "Build the headless numerical test suite" ON)
+option(JSFLUID_BUILD_LEGACY "Build the preserved Windows-only GLUT sample" OFF)
+option(JSFLUID_WARNINGS_AS_ERRORS "Treat warnings in project-owned code as errors" OFF)
+option(JSFLUID_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
 
-if (MSVC)
-    # disable annoying secure CRT warnings
-    add_definitions( /D_CRT_SECURE_NO_WARNINGS /wd4996 /nologo )
-    #add_compile_options(/W4)
-    # suppress class 'type1' needs to have dll-interface to be used by clients of class 'type2'
-    add_compile_options(/wd4251)
-    add_compile_options(/w34263 /w34266) # enable C4263 and 4266
-    add_compile_options(/wd5054)
-    add_compile_options(/wd4324) # structure was padded due to alignment specifier
-endif()
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
+set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
 
-if (MSVC)
-    set(CMAKE_C_FLAGS_RELEASE     "${CMAKE_C_FLAGS_RELEASE}     /Ox /Ot /Oi /Ob2 /Oy /GS-")
-    set(CMAKE_CXX_FLAGS_RELEASE   "${CMAKE_CXX_FLAGS_RELEASE}   /Ox /Ot /Oi /Ob2 /Oy /GS-")
-    set(CMAKE_C_FLAGS_DEBUG       "${CMAKE_C_FLAGS_DEBUG}       /Od /Zi")
-    set(CMAKE_CXX_FLAGS_DEBUG     "${CMAKE_CXX_FLAGS_DEBUG}     /Od /Zi")
-    set(CMAKE_C_FLAGS_DEBUGOPT    "${CMAKE_C_FLAGS_DEBUGOPT}    /O2 /Zi /Ot /Oi /Ob2")
-    set(CMAKE_CXX_FLAGS_DEBUGOPT  "${CMAKE_CXX_FLAGS_DEBUGOPT}  /O2 /Zi /Ot /Oi /Ob2")
+add_library(jsfluid_project_options INTERFACE)
+target_compile_features(jsfluid_project_options INTERFACE cxx_std_20)
 
-    string( REPLACE "/RTC1" ""  CMAKE_C_FLAGS_DEBUGOPT    ${CMAKE_C_FLAGS_DEBUGOPT} )
-    string( REPLACE "/RTC1" ""  CMAKE_CXX_FLAGS_DEBUGOPT  ${CMAKE_CXX_FLAGS_DEBUGOPT} )
-
-    add_definitions( "/fp:fast" )            # common params for FPU
-    add_definitions( "/DWIN32" )             # some common params
-    add_definitions( "/DNOMINMAX" )          # avoid crazy old Windows.h min and max macros
-    add_definitions( "/MP" )                 # multi-process compilation
-    add_definitions( "/D_WIN32_WINNT=0x0601" )
-endif()
-
-# Used to copy tools' executables into place
-if (WIN32)
-	set(EXE_POSTFIX ".exe")
-	set(DES_EXE_POSTFIX ".exe")
-else ()
-	set(EXE_POSTFIX "")
-	set(DES_EXE_POSTFIX ".bin")
-endif ()
-
-# Common packages
-cmake_policy(SET CMP0072 NEW)
-
-# for emscripten it's GLES
-if (EMSCRIPTEN)
-    set(IS_GLES TRUE)
-    set(USE_WEBGL2 TRUE)
-endif()
-
-#==================================================================
-# opengl
-cmake_policy(SET CMP0072 NEW)
-find_package(OpenGL)
-
-if (NOT OpenGL_FOUND)
-	message( FATAL_ERROR "OpenGL was not found. Exiting..." )
-endif()
-
-# freeglut
-include_directories( externals/freeglut/include )
-
-if (MSVC)
-    set(GLUT_LIBRARIES ${CMAKE_SOURCE_DIR}/externals/freeglut/lib/freeglut.lib)
-endif()
-
-# glfw
-option(GLFW_BUILD_EXAMPLES OFF)
-option(GLFW_BUILD_TESTS OFF)
-option(GLFW_BUILD_DOCS OFF)
-option(GLFW_INSTALL OFF)
-include_directories( externals/glfw/include )
-include_directories( externals/glfw/deps )
-add_subdirectory( externals/glfw )
-
-# glew
-include_directories( externals/glew_base/include )
-add_subdirectory( externals/glew_base )
-add_definitions( -DGLEW_STATIC )
-
-#==================================================================
-# Specify the destination for the build products
-set( CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/../../_bin )
-
-# Various libs
-if (NOT EMSCRIPTEN)
-    if (APPLE OR UNIX)
-        set(PLATFORM_LINK_LIBS -pthread -lpthread)
+if(MSVC)
+    target_compile_options(jsfluid_project_options INTERFACE /W4 /permissive-)
+    if(JSFLUID_WARNINGS_AS_ERRORS)
+        target_compile_options(jsfluid_project_options INTERFACE /WX)
     endif()
 else()
-    set(PLATFORM_LINK_LIBS -wWASM=1 -sDISABLE_EXCEPTION_CATCHING=0)
+    target_compile_options(jsfluid_project_options INTERFACE
+        -Wall
+        -Wextra
+        -Wpedantic
+        -Wshadow
+        -Wconversion
+        -Wsign-conversion
+    )
+    if(JSFLUID_WARNINGS_AS_ERRORS)
+        target_compile_options(jsfluid_project_options INTERFACE -Werror)
+    endif()
 endif()
 
-# New is for 64 bit, Original is for 32 bit (due to glut86)
-add_subdirectory( JSFluid_New )
-add_subdirectory( JSFluid_Original )
+if(JSFLUID_ENABLE_SANITIZERS)
+    if(MSVC)
+        message(FATAL_ERROR "JSFLUID_ENABLE_SANITIZERS currently requires Clang or GCC")
+    endif()
+    target_compile_options(jsfluid_project_options INTERFACE
+        -fsanitize=address,undefined
+        -fno-omit-frame-pointer
+    )
+    target_link_options(jsfluid_project_options INTERFACE -fsanitize=address,undefined)
+endif()
 
+add_library(jsfluid_cpu STATIC
+    src/jsfluid/app_config.cpp
+    src/jsfluid/cpu_solver.cpp
+    src/jsfluid/fluid_grid.cpp
+    src/jsfluid/scenario.cpp
+)
+add_library(jsfluid::cpu ALIAS jsfluid_cpu)
+target_include_directories(jsfluid_cpu
+    PUBLIC
+        "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
+)
+target_link_libraries(jsfluid_cpu PUBLIC jsfluid_project_options)
+set_target_properties(jsfluid_cpu PROPERTIES CXX_EXTENSIONS NO)
+
+add_executable(jsfluid_headless apps/jsfluid_headless.cpp)
+target_link_libraries(jsfluid_headless PRIVATE jsfluid::cpu jsfluid_project_options)
+set_target_properties(jsfluid_headless PROPERTIES CXX_EXTENSIONS NO)
+
+add_executable(jsfluid_benchmark apps/jsfluid_benchmark.cpp)
+target_link_libraries(jsfluid_benchmark PRIVATE jsfluid::cpu jsfluid_project_options)
+set_target_properties(jsfluid_benchmark PROPERTIES CXX_EXTENSIONS NO)
+
+if(JSFLUID_BUILD_VIEWER)
+    if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/externals/glfw/CMakeLists.txt")
+        message(FATAL_ERROR
+            "The GLFW submodule is missing. From the repository root run: "
+            "git submodule update --init --recursive"
+        )
+    endif()
+
+    set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+    set(GLFW_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+    set(GLFW_BUILD_DOCS OFF CACHE BOOL "" FORCE)
+    set(GLFW_INSTALL OFF CACHE BOOL "" FORCE)
+    add_subdirectory(externals/glfw EXCLUDE_FROM_ALL)
+
+    find_package(OpenGL REQUIRED)
+
+    add_library(jsfluid_glad STATIC third_party/glad/src/gl.c)
+    target_include_directories(jsfluid_glad PUBLIC third_party/glad/include)
+    set_target_properties(jsfluid_glad PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED YES
+        C_EXTENSIONS NO
+    )
+
+    add_executable(jsfluid_viewer
+        apps/jsfluid_viewer.cpp
+        src/viewer/app.cpp
+        src/viewer/renderer_gl.cpp
+    )
+    target_include_directories(jsfluid_viewer PRIVATE src)
+    target_link_libraries(jsfluid_viewer PRIVATE
+        jsfluid::cpu
+        jsfluid_glad
+        glfw
+        OpenGL::GL
+        jsfluid_project_options
+    )
+    if(APPLE)
+        target_compile_definitions(jsfluid_viewer PRIVATE GL_SILENCE_DEPRECATION)
+    endif()
+    target_compile_definitions(jsfluid_viewer PRIVATE
+        $<$<CONFIG:Debug>:JSFLUID_DEBUG_OPENGL=1>
+    )
+    set_target_properties(jsfluid_viewer PROPERTIES CXX_EXTENSIONS NO)
+endif()
+
+if(JSFLUID_BUILD_LEGACY)
+    if(NOT WIN32)
+        message(FATAL_ERROR
+            "JSFLUID_BUILD_LEGACY is preserved for Windows reference builds only. "
+            "Use JSFLUID_BUILD_LEGACY=OFF for the portable modern build."
+        )
+    endif()
+
+    find_package(OpenGL REQUIRED)
+    add_executable(jsfluid_legacy
+        JSFluid_Original/jsfluid_demo.cpp
+        JSFluid_Original/jsfluid_solver.cpp
+    )
+    target_include_directories(jsfluid_legacy PRIVATE externals/glut)
+    target_link_libraries(jsfluid_legacy PRIVATE
+        OpenGL::GL
+        OpenGL::GLU
+        "${CMAKE_CURRENT_SOURCE_DIR}/externals/glut/glut32.lib"
+    )
+endif()
+
+if(JSFLUID_BUILD_TESTS)
+    include(CTest)
+    add_executable(jsfluid_tests tests/solver_tests.cpp)
+    target_link_libraries(jsfluid_tests PRIVATE jsfluid::cpu jsfluid_project_options)
+    set_target_properties(jsfluid_tests PROPERTIES CXX_EXTENSIONS NO)
+    add_test(NAME jsfluid_solver_tests COMMAND jsfluid_tests)
+    set_tests_properties(jsfluid_solver_tests PROPERTIES TIMEOUT 120)
+endif()

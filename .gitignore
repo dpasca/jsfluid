@@ -1,5 +1,9 @@
 _build/
 _bin/
+build/
+out/
+*.pgm
+*.metrics.json
 .DS_Store
 .ctags
 tags
@@ -7,3 +11,5 @@ TAGS
 ctags.d/
 *~
 
+# Private plans and working notes that must not enter the repository.
+/.local/
