@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="570" viewBox="0 0 1200 570" role="img" aria-labelledby="title description">
+  <title id="title">JSFluid solver pipeline</title>
+  <desc id="description">Velocity is diffused, projected, advected, and projected again before it carries diffused density.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#7f91ad"/>
+    </marker>
+    <filter id="shadow" x="-20%" y="-30%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#000814" flood-opacity="0.4"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="570" rx="28" fill="#0b1020"/>
+  <text x="600" y="52" fill="#edf3ff" font-family="system-ui, sans-serif" font-size="29" font-weight="700" text-anchor="middle">One JSFluid simulation step</text>
+
+  <g stroke="#7f91ad" stroke-width="3" fill="none" marker-end="url(#arrow)">
+    <path d="M190 180 H250"/>
+    <path d="M430 180 H490"/>
+    <path d="M670 180 H730"/>
+    <path d="M910 180 H970"/>
+    <path d="M190 400 H370"/>
+    <path d="M550 400 H730"/>
+    <path d="M910 400 H970"/>
+    <path d="M1060 235 V315 H820 V345"/>
+  </g>
+
+  <g font-family="system-ui, sans-serif" text-anchor="middle" filter="url(#shadow)">
+    <g>
+      <rect x="30" y="125" width="160" height="110" rx="16" fill="#22304a" stroke="#7f91ad" stroke-width="2"/>
+      <text x="110" y="169" fill="#edf3ff" font-size="19" font-weight="650">forces</text>
+      <text x="110" y="196" fill="#a9b6ce" font-size="14">velocity input</text>
+    </g>
+    <g>
+      <rect x="250" y="125" width="180" height="110" rx="16" fill="#163847" stroke="#58d6e6" stroke-width="2"/>
+      <text x="340" y="169" fill="#edf3ff" font-size="19" font-weight="650">diffuse velocity</text>
+      <text x="340" y="196" fill="#a9b6ce" font-size="14">implicit relaxation</text>
+    </g>
+    <g>
+      <rect x="490" y="125" width="180" height="110" rx="16" fill="#302c55" stroke="#9b8cff" stroke-width="2"/>
+      <text x="580" y="169" fill="#edf3ff" font-size="19" font-weight="650">project</text>
+      <text x="580" y="196" fill="#a9b6ce" font-size="14">remove divergence</text>
+    </g>
+    <g>
+      <rect x="730" y="125" width="180" height="110" rx="16" fill="#163847" stroke="#58d6e6" stroke-width="2"/>
+      <text x="820" y="169" fill="#edf3ff" font-size="19" font-weight="650">advect velocity</text>
+      <text x="820" y="196" fill="#a9b6ce" font-size="14">backtrace + sample</text>
+    </g>
+    <g>
+      <rect x="970" y="125" width="180" height="110" rx="16" fill="#302c55" stroke="#9b8cff" stroke-width="2"/>
+      <text x="1060" y="169" fill="#edf3ff" font-size="19" font-weight="650">project again</text>
+      <text x="1060" y="196" fill="#a9b6ce" font-size="14">final velocity</text>
+    </g>
+
+    <g>
+      <rect x="30" y="345" width="160" height="110" rx="16" fill="#49391d" stroke="#ffca5c" stroke-width="2"/>
+      <text x="110" y="389" fill="#edf3ff" font-size="19" font-weight="650">density source</text>
+      <text x="110" y="416" fill="#a9b6ce" font-size="14">visible material</text>
+    </g>
+    <g>
+      <rect x="370" y="345" width="180" height="110" rx="16" fill="#49391d" stroke="#ffca5c" stroke-width="2"/>
+      <text x="460" y="389" fill="#edf3ff" font-size="19" font-weight="650">diffuse density</text>
+      <text x="460" y="416" fill="#a9b6ce" font-size="14">implicit relaxation</text>
+    </g>
+    <g>
+      <rect x="730" y="345" width="180" height="110" rx="16" fill="#49391d" stroke="#ffca5c" stroke-width="2"/>
+      <text x="820" y="389" fill="#edf3ff" font-size="19" font-weight="650">advect density</text>
+      <text x="820" y="416" fill="#a9b6ce" font-size="14">use final velocity</text>
+    </g>
+    <g>
+      <rect x="970" y="345" width="180" height="110" rx="16" fill="#234232" stroke="#69d39d" stroke-width="2"/>
+      <text x="1060" y="389" fill="#edf3ff" font-size="19" font-weight="650">render / measure</text>
+      <text x="1060" y="416" fill="#a9b6ce" font-size="14">read-only consumers</text>
+    </g>
+  </g>
+
+  <g font-family="system-ui, sans-serif" font-size="14" font-weight="650">
+    <text x="46" y="103" fill="#58d6e6">VELOCITY PATH</text>
+    <text x="46" y="323" fill="#ffca5c">DENSITY PATH</text>
+    <text x="925" y="284" fill="#9b8cff" text-anchor="middle">projected velocity carries density</text>
+  </g>
+</svg>

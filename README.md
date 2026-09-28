@@ -9,6 +9,9 @@ JSFluid is a small interactive implementation of Jos Stam's “Real-Time Fluid D
 method. It now has a graphics-independent, runtime-sized CPU solver; deterministic command-line
 tools; numerical tests; and a portable GLFW/OpenGL core-profile viewer.
 
+For an illustrated introduction to the fields, numerical passes, and source code in the current CPU
+solver, read [Inside JSFluid](Docs/guide/README.md).
+
 This is a visual “game fluids” demonstration, not an engineering CFD package. It does not model
 three-dimensional, compressible, turbulent, or aircraft-scale flow accurately.
 
@@ -128,12 +131,6 @@ pass `--updates-per-second N` to tune it. Vertical synchronization is enabled by
 
 `JSFLUID_BUILD_LEGACY` preserves the original GLUT sample as a Windows-only reference and never
 participates in the default build.
-
-## CUDA status
-
-The default project is CPU-only on every platform. CUDA discovery, allocation, kernels, and OpenGL
-interop are intentionally absent. A future CUDA backend can mirror the tested row-major Jacobi
-reference on a separate NVIDIA/Linux machine without making CUDA a macOS configuration requirement.
 
 ## Provenance and licensing
 

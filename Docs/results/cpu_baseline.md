@@ -1,7 +1,7 @@
-# Pre-CUDA CPU baseline — 2026-08-02
+# CPU baseline — 2026-08-02
 
-These measurements establish a local reference for later CPU/CUDA comparisons. They are not a
-cross-machine performance claim.
+These measurements record the performance and deterministic output of the current CPU solver on one
+machine. They are not a cross-machine performance claim.
 
 ## Environment
 
@@ -55,6 +55,4 @@ Two separate 64 × 64, 120-step Jacobi runs produced byte-identical PGM and JSON
   driver/framebuffer allocation, stabilized around 86–89 MB, ended at 86,976 KB, and exited cleanly
   through `Q`
 
-Timings should be remeasured with the same executable settings when a CUDA backend is introduced.
-The CPU Jacobi implementation is the numerical comparison target; it is not expected to match the
-in-place Gauss-Seidel field bit for bit.
+The Jacobi implementation is not expected to match the in-place Gauss-Seidel field bit for bit.

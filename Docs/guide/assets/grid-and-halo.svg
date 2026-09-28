@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650" role="img" aria-labelledby="title description">
+  <title id="title">JSFluid grid, physical halo, and five-point stencil</title>
+  <desc id="description">A rectangular grid with a green one-cell physical halo, blue interior cells, and a highlighted five-point stencil.</desc>
+  <defs>
+    <pattern id="cells" x="240" y="110" width="72" height="72" patternUnits="userSpaceOnUse">
+      <rect width="72" height="72" fill="none" stroke="#52617a" stroke-width="1"/>
+    </pattern>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000814" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="650" rx="28" fill="#0b1020"/>
+  <text x="600" y="54" fill="#edf3ff" font-family="system-ui, sans-serif" font-size="28" font-weight="700" text-anchor="middle">One global field</text>
+  <text x="600" y="84" fill="#a9b6ce" font-family="system-ui, sans-serif" font-size="16" text-anchor="middle">Interior dimensions 8 × 5; storage dimensions 10 × 7</text>
+
+  <g filter="url(#shadow)">
+    <rect x="240" y="110" width="720" height="504" rx="8" fill="#183c39" stroke="#69d39d" stroke-width="3"/>
+    <rect x="312" y="182" width="576" height="360" fill="#14243d" stroke="#58d6e6" stroke-width="3"/>
+    <rect x="240" y="110" width="720" height="504" fill="url(#cells)"/>
+  </g>
+
+  <g fill="#ffca5c" fill-opacity="0.9" stroke="#ffe2a1" stroke-width="2">
+    <rect x="528" y="254" width="72" height="72" rx="5"/>
+    <rect x="456" y="326" width="72" height="72" rx="5"/>
+    <rect x="528" y="326" width="72" height="72" rx="5"/>
+    <rect x="600" y="326" width="72" height="72" rx="5"/>
+    <rect x="528" y="398" width="72" height="72" rx="5"/>
+  </g>
+  <rect x="528" y="326" width="72" height="72" rx="5" fill="#9b8cff" stroke="#d4ccff" stroke-width="3"/>
+
+  <g font-family="system-ui, sans-serif">
+    <path d="M 185 180 L 232 180" stroke="#69d39d" stroke-width="3"/>
+    <text x="178" y="174" fill="#69d39d" font-size="17" font-weight="650" text-anchor="end">physical halo</text>
+    <text x="178" y="196" fill="#a9b6ce" font-size="13" text-anchor="end">wall values</text>
+
+    <path d="M 965 245 L 896 245" stroke="#58d6e6" stroke-width="3"/>
+    <text x="974" y="239" fill="#58d6e6" font-size="17" font-weight="650">owned interior</text>
+    <text x="974" y="261" fill="#a9b6ce" font-size="13">simulation cells</text>
+
+    <path d="M 965 370 L 682 370" stroke="#ffca5c" stroke-width="3"/>
+    <text x="974" y="364" fill="#ffca5c" font-size="17" font-weight="650">five-point stencil</text>
+    <text x="974" y="386" fill="#a9b6ce" font-size="13">center + N/S/E/W</text>
+
+    <text x="600" y="638" fill="#a9b6ce" font-size="14" text-anchor="middle">The outer halo stores the boundary values used by the current solver.</text>
+  </g>
+</svg>

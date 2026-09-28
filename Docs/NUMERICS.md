@@ -36,8 +36,8 @@ Two explicitly named fixed-iteration implementations are available:
 
 - `gauss-seidel` updates a field in place and remains the closest CPU reference to the historical
   solver;
-- `jacobi` reads the previous iteration and writes a separate ping-pong field, making each cell
-  update independent and suitable as the future CUDA numerical reference.
+- `jacobi` reads the previous iteration and writes a separate scratch field. After the boundary
+  values are set, the scratch result is copied back for the next iteration.
 
 The default is 20 iterations. Equal iteration counts do not imply equal fields or convergence:
 Gauss-Seidel incorporates new neighboring values immediately, while Jacobi waits until the next
